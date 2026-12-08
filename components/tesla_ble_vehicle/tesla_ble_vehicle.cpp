@@ -873,24 +873,19 @@ void TeslaChargingAmpsNumber::control(float value) {
   publish_state(value);
 }
 
+// The traits keep the configured charging_amps_max. Home Assistant reads a
+// number's min and max only when it connects, so a max changed here never
+// reaches it. If it connects while the car reports a low max, such as 16 A
+// while unplugged, it refuses every value above that until it reconnects.
+// set_charging_amps caps each request at the car's reported max instead.
 void TeslaChargingAmpsNumber::update_max_value(int32_t new_max) {
   if (new_max <= 0)
     return;
 
-  auto old_max = this->traits.get_max_value();
-
-  if (std::abs(old_max - new_max) > 0.1f) {
-    ESP_LOGD(TAG, "Updating charging amps max from %.0f to %d A", old_max,
+  if (this->has_state() && this->state > new_max) {
+    ESP_LOGD(TAG, "Charging amps %.0f above the car's max of %d A", this->state,
              new_max);
-    this->traits.set_max_value(new_max);
-
-    if (this->has_state() && this->state > new_max) {
-      this->publish_state(new_max);
-    }
-
-    if (this->has_state()) {
-      this->publish_state(this->state);
-    }
+    this->publish_state(new_max);
   }
 }
 
