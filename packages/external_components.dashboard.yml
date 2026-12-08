@@ -2,5 +2,5 @@
   source:
     type: git
     url: https://github.com/Thoroslives/esphome-tesla-ble
-    ref: ea8300c7bd74d064eaf4c2603a81116d9e27873f
+    ref: a2b0bc66a84c671a7739e37bff926d4828311e6a
   refresh: 0s
